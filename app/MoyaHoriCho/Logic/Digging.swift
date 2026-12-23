@@ -44,23 +44,20 @@ enum DigWords {
         return word.isEmpty ? nil : word
     }
 
-    /// その 1 語で掘った回数
-    static func count<Item: Diggable>(of word: String, in items: [Item]) -> Int {
-        items.filter { $0.isDug && $0.word == word }.count
+    /// 数えるときに同じ言葉とみなす形。大文字小文字と全角半角の違いだけを揃える。
+    /// NFKC で揃えてから小文字にする（「①」のような記号も数字に揃う）
+    static func key(_ word: String) -> String {
+        word.precomposedStringWithCompatibilityMapping.lowercased()
     }
 
-    /// 前に使った言葉。回数の多い順、同じ回数なら最後に使ったのが新しい順
+    /// その 1 語で掘った回数
+    static func count<Item: Diggable>(of word: String, in items: [Item]) -> Int {
+        items.filter { $0.isDug && key($0.word) == key(word) }.count
+    }
+
+    /// 前に使った言葉。並びは地図と同じ（回数の多い順、同じ回数なら最後に使ったのが新しい順）
     static func used<Item: Diggable>(in items: [Item]) -> [String] {
-        Dictionary(grouping: items.filter { $0.isDug }, by: { $0.word })
-            .map { word, group in
-                (word: word, count: group.count, lastUsed: group.compactMap(\.dugAt).max() ?? .distantPast)
-            }
-            .sorted { left, right in
-                if left.count != right.count { return left.count > right.count }
-                if left.lastUsed != right.lastUsed { return left.lastUsed > right.lastUsed }
-                return left.word < right.word
-            }
-            .map { $0.word }
+        ValueMap.rows(in: items).map(\.word)
     }
 
     /// 掘った後に出す一言

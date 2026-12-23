@@ -32,4 +32,4 @@ final class Moya {
     }
 }
 
-extension Moya: Diggable {}
+extension Moya: Diggable, SceneTagged {}
