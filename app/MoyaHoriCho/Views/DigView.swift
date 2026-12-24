@@ -80,7 +80,7 @@ struct DigView: View {
         .accessibilityElement(children: .combine)
 
         if DigPicker.candidates(in: moyas).count > 1 {
-            chip("別のにする", isSelected: false) {
+            MoyaChip(title: "別のにする", isSelected: false) {
                 selectedID = DigPicker.next(in: moyas, selectedID: selectedID)?.id
                 input = ""
                 message = nil
@@ -104,13 +104,17 @@ struct DigView: View {
             .background(RoundedRectangle(cornerRadius: 14).fill(MoyaPalette.card))
             .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(MoyaPalette.border, lineWidth: 2))
             .accessibilityLabel("大事だったこと（1 語）")
+            .onChange(of: input) { _, newValue in
+                // 書き始めたらこの 1 件に決める。途中で「残す」に行って新しく足しても、別のモヤモヤに入れ替わらないように
+                if !newValue.isEmpty { selectedID = moya.id }
+            }
 
         let usedWords = DigWords.used(in: moyas)
         if !usedWords.isEmpty {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(usedWords, id: \.self) { word in
-                        chip(word, isSelected: DigWords.cleaned(input) == word) { input = word }
+                        MoyaChip(title: word, isSelected: DigWords.cleaned(input) == word) { input = word }
                     }
                 }
             }
@@ -128,20 +132,6 @@ struct DigView: View {
         .buttonStyle(.plain)
         .disabled(DigWords.cleaned(input) == nil)
         .opacity(DigWords.cleaned(input) == nil ? 0.45 : 1)
-    }
-
-    private func chip(_ title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.subheadline.bold())
-                .foregroundStyle(isSelected ? Color.white : MoyaPalette.ink)
-                .padding(.horizontal, 14)
-                .frame(minHeight: 44)
-                .background(Capsule().fill(isSelected ? MoyaPalette.accent : MoyaPalette.card))
-                .overlay(Capsule().strokeBorder(isSelected ? MoyaPalette.accent : MoyaPalette.border, lineWidth: 2))
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private func dig(_ moya: Moya) {
@@ -164,7 +154,7 @@ struct DigView: View {
 }
 
 #if DEBUG
-/// 「残す」画面（#3）ができるまで、開発中に画面を確かめるための見本（試作のデータ）。
+/// 開発中に画面を確かめるための見本（試作のデータ）。
 enum MoyaSample {
     static func insert(into context: ModelContext, now: Date = .now) {
         let samples: [(text: String, scene: MoyaScene, daysAgo: Double, word: String)] = [
