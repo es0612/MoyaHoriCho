@@ -49,6 +49,14 @@ struct LeaveView: View {
             .background(MoyaPalette.background)
             .foregroundStyle(MoyaPalette.ink)
             .navigationTitle("モヤっとした？")
+            .toolbar {
+                // 開いてすぐ出るキーボードが下のタブを隠すので、残さずに「掘る」「地図」へ行けるようにする
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("閉じる") { isInputFocused = false }
+                        .accessibilityLabel("キーボードを閉じる")
+                }
+            }
         }
         // 開いてすぐ書けるようにする
         .onAppear { isInputFocused = true }

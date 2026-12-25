@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// 入口。最初のタブは「残す」（#3）。「地図」のタブは #4 で足す（それまでは「掘る」の右上から開く）。
+/// 入口。「残す」「掘る」「地図」の 3 つのタブ（試作と同じ順）。開いたら「残す」から始まる。
 struct ContentView: View {
     var body: some View {
         TabView {
@@ -9,6 +9,8 @@ struct ContentView: View {
                 .tabItem { Label("残す", systemImage: "square.and.pencil") }
             DigView()
                 .tabItem { Label("掘る", systemImage: "arrow.down.to.line") }
+            ValueMapView()
+                .tabItem { Label("地図", systemImage: "map") }
         }
         .tint(MoyaPalette.accent)
         // 色は明るい表示の 1 組だけなので、ダークモードの端末でも明るく出す
