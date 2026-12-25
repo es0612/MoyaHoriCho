@@ -12,39 +12,41 @@ struct ValueMapView: View {
     var body: some View {
         let rows = ValueMap.rows(in: moyas)
 
-        ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
-                if rows.isEmpty {
-                    Text(ValueMap.emptyMessage)
-                        .font(.headline)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(14)
-                        .background(RoundedRectangle(cornerRadius: 18).fill(MoyaPalette.card))
-                } else {
-                    Text("掘った 1 語の回数。押すと元のモヤモヤが出る。")
-                        .font(.footnote)
-                        .foregroundStyle(MoyaPalette.hint)
-                }
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    if rows.isEmpty {
+                        Text(ValueMap.emptyMessage)
+                            .font(.headline)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(14)
+                            .background(RoundedRectangle(cornerRadius: 18).fill(MoyaPalette.card))
+                    } else {
+                        Text("掘った 1 語の回数。押すと元のモヤモヤが出る。")
+                            .font(.footnote)
+                            .foregroundStyle(MoyaPalette.hint)
+                    }
 
-                ForEach(rows) { row in
-                    rowCard(row)
-                }
+                    ForEach(rows) { row in
+                        rowCard(row)
+                    }
 
-                if let insight = ValueMap.insight(for: rows) {
-                    Text(insight)
-                        .font(.subheadline)
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(14)
-                        .background(RoundedRectangle(cornerRadius: 16).fill(MoyaPalette.ink))
+                    if let insight = ValueMap.insight(for: rows) {
+                        Text(insight)
+                            .font(.subheadline)
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(14)
+                            .background(RoundedRectangle(cornerRadius: 16).fill(MoyaPalette.ink))
+                    }
                 }
+                .padding(.horizontal, 18)
+                .padding(.vertical, 12)
             }
-            .padding(.horizontal, 18)
-            .padding(.vertical, 12)
+            .background(MoyaPalette.background)
+            .foregroundStyle(MoyaPalette.ink)
+            .navigationTitle("自分の価値観の地図")
         }
-        .background(MoyaPalette.background)
-        .foregroundStyle(MoyaPalette.ink)
-        .navigationTitle("自分の価値観の地図")
     }
 
     private func rowCard(_ row: ValueMapRow<Moya>) -> some View {
@@ -119,9 +121,7 @@ struct ValueMapView: View {
 
 #if DEBUG
 #Preview {
-    NavigationStack {
-        ValueMapView()
-    }
-    .modelContainer(for: Moya.self, inMemory: true)
+    ValueMapView()
+        .modelContainer(for: Moya.self, inMemory: true)
 }
 #endif

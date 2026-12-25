@@ -44,21 +44,20 @@ struct DigView: View {
             .background(MoyaPalette.background)
             .foregroundStyle(MoyaPalette.ink)
             .navigationTitle("今週の 1 件を掘る")
+            #if DEBUG
             .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    NavigationLink("地図") { ValueMapView() }
-                }
-                #if DEBUG
                 ToolbarItem(placement: .cancellationAction) {
                     if moyas.isEmpty {
                         Button("見本を入れる") { MoyaSample.insert(into: modelContext) }
                     }
                 }
-                #endif
             }
+            #endif
         }
         // 色は明るい表示の 1 組だけなので、ダークモードの端末でも明るく出す
         .preferredColorScheme(.light)
+        // ほかのタブへ行ったら「N 回目」を消す（戻ったときに、次の 1 件の下に前の結果が残らないように）
+        .onDisappear { message = nil }
     }
 
     @ViewBuilder
