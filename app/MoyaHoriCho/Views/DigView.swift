@@ -21,8 +21,8 @@ struct DigView: View {
                             .foregroundStyle(MoyaPalette.hint)
                         picked(moya)
                         question(for: moya)
-                    } else {
-                        Text("今週はぜんぶ掘りました")
+                    } else if let emptyMessage = DigPicker.emptyMessage(in: moyas) {
+                        Text(emptyMessage)
                             .font(.headline)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(14)

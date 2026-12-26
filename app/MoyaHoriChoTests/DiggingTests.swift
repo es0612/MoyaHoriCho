@@ -56,6 +56,19 @@ struct DigPickerTests {
         #expect(DigPicker.next(in: dug, selectedID: nil) == nil)
         #expect(DigPicker.current(in: [StubMoya](), selectedID: nil) == nil)
     }
+
+    @Test func まだ1件も残していなければ残すへ案内する() {
+        #expect(DigPicker.emptyMessage(in: [StubMoya]()) == "モヤっとしたら『残す』から 1 行どうぞ")
+    }
+
+    @Test func 全部掘ってあれば掘るものが無いと伝える() {
+        let dug = [StubMoya(id: "掘った", createdAt: day(0), word: "余白", dugAt: day(1))]
+        #expect(DigPicker.emptyMessage(in: dug) == "まだ掘っていないモヤモヤはありません")
+    }
+
+    @Test func まだ掘っていないものがあれば空の文は出さない() {
+        #expect(DigPicker.emptyMessage(in: moyas) == nil)
+    }
 }
 
 struct DigWordsTests {

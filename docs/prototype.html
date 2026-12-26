@@ -156,7 +156,7 @@ function renderKeep(){
 function undugList(){return moyas.map((m,i)=>[m,i]).filter(([m])=>!m.v)}
 function renderDig(){
  const u=undugList();
- if(!u.length){$("#pickText").textContent="今週はぜんぶ掘りました";$("#pickWhen").textContent="";$("#digBtn").disabled=true;return}
+ if(!u.length){$("#pickText").textContent=moyas.length?"まだ掘っていないモヤモヤはありません":"モヤっとしたら『残す』から 1 行どうぞ";$("#pickWhen").textContent="";$("#digBtn").disabled=true;return}
  if(pickIdx<0||moyas[pickIdx].v)pickIdx=u[u.length-1][1];
  const m=moyas[pickIdx];
  $("#pickWhen").textContent=`${m.d} ・ ${m.k}`;$("#pickText").textContent=m.t;
