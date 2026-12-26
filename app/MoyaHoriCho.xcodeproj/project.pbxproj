@@ -140,11 +140,11 @@
 				};
 			};
 			buildConfigurationList = 38FD037ED6A6A91843263FFE /* Build configuration list for PBXProject "MoyaHoriCho" */;
-			developmentRegion = en;
+			developmentRegion = ja;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
-				en,
+				ja,
 			);
 			mainGroup = 517433660004C1DC2D943E70;
 			minimizedProjectReferenceProxies = 1;

@@ -7,6 +7,8 @@ options:
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
+  # 日本語だけのアプリ。en のままだと、日本語設定の端末でもシステムが出す文字（日付など）が英語になる（#11）
+  developmentLanguage: ja
 settings:
   base:
     DEVELOPMENT_TEAM: UUD4WPFJTD
