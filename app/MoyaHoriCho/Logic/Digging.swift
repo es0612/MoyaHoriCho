@@ -33,6 +33,12 @@ enum DigPicker {
         else { return nil }
         return rest[(index + 1) % rest.count]
     }
+
+    /// 掘るものが無いときに出す文。1 件も残していなければ「残す」へ案内する。まだ掘っていないものがあれば nil
+    static func emptyMessage<Item: Diggable>(in items: [Item]) -> String? {
+        if items.isEmpty { return "モヤっとしたら『残す』から 1 行どうぞ" }
+        return candidates(in: items).isEmpty ? "まだ掘っていないモヤモヤはありません" : nil
+    }
 }
 
 /// 掘って出てきた 1 語の整え方と数え方。
