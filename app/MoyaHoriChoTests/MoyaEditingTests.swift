@@ -14,6 +14,7 @@ private func day(_ offset: Int) -> Date {
 /// 「納得感」1 回・打ちまちがえた「納得間」1 回・「余白」1 回・まだ掘っていない 1 件で確かめる
 @MainActor
 struct MoyaEditingTests {
+    @MainActor
     private struct Fixture {
         let container: ModelContainer
         let right: Moya
