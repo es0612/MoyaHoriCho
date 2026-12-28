@@ -25,6 +25,12 @@ enum DigPicker {
         return rest.first { $0.id == selectedID } ?? rest.first
     }
 
+    /// 選んでいた 1 件が、消されるなどしてもう候補に無いか。選んでいなければ false
+    static func isSelectionGone<Item: Diggable>(in items: [Item], selectedID: Item.ID?) -> Bool {
+        guard let selectedID else { return false }
+        return !candidates(in: items).contains { $0.id == selectedID }
+    }
+
     /// 「別のにする」で出す 1 件。最後まで行ったら先頭に戻る
     static func next<Item: Diggable>(in items: [Item], selectedID: Item.ID?) -> Item? {
         let rest = candidates(in: items)

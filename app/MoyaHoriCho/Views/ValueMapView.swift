@@ -8,6 +8,8 @@ struct ValueMapView: View {
 
     /// 開いている行（`ValueMapRow.id`）
     @State private var openedIDs: Set<String> = []
+    /// 直す・消すために開いている 1 件（#8）
+    @State private var detail: MoyaDetail? = nil
 
     var body: some View {
         let rows = ValueMap.rows(in: moyas)
@@ -22,7 +24,7 @@ struct ValueMapView: View {
                             .padding(14)
                             .background(RoundedRectangle(cornerRadius: 18).fill(MoyaPalette.card))
                     } else {
-                        Text("掘った 1 語の回数。押すと元のモヤモヤが出る。")
+                        Text("掘った 1 語の回数。押すと元のモヤモヤが出る。元のモヤモヤを押すと、直したり消したりできる。")
                             .font(.footnote)
                             .foregroundStyle(MoyaPalette.hint)
                     }
@@ -46,6 +48,7 @@ struct ValueMapView: View {
             .background(MoyaPalette.background)
             .foregroundStyle(MoyaPalette.ink)
             .navigationTitle("自分の価値観の地図")
+            .sheet(item: $detail) { MoyaDetailView(detail: $0) }
         }
     }
 
@@ -87,15 +90,30 @@ struct ValueMapView: View {
 
             if isOpen {
                 ForEach(row.items) { moya in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("\(moya.createdAt.formatted(.dateTime.month().day())) ・ \(moya.scene.label)")
-                            .font(.caption)
-                            .foregroundStyle(MoyaPalette.hint)
-                        Text(moya.text)
-                            .font(.subheadline)
-                            .fixedSize(horizontal: false, vertical: true)
+                    Button {
+                        detail = MoyaDetail(moya)
+                    } label: {
+                        HStack(spacing: 8) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("\(moya.createdAt.formatted(.dateTime.month().day())) ・ \(moya.scene.label)")
+                                    .font(.caption)
+                                    .foregroundStyle(MoyaPalette.hint)
+                                Text(moya.text)
+                                    .font(.subheadline)
+                                    .multilineTextAlignment(.leading)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            Image(systemName: "chevron.right")
+                                .font(.caption.bold())
+                                .foregroundStyle(MoyaPalette.hint)
+                                .accessibilityHidden(true)
+                        }
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
                     }
-                    .accessibilityElement(children: .combine)
+                    .buttonStyle(.plain)
+                    .accessibilityHint("押すと直したり消したりできます")
                 }
             }
         }

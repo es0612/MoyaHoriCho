@@ -11,6 +11,8 @@ struct LeaveView: View {
     /// 選び直した場面。nil なら前回残したものと同じ
     @State private var chosenScene: MoyaScene? = nil
     @State private var message: String? = nil
+    /// 直す・消すために開いている 1 件（#8）
+    @State private var detail: MoyaDetail? = nil
     @FocusState private var isInputFocused: Bool
 
     var body: some View {
@@ -39,7 +41,14 @@ struct LeaveView: View {
                         .foregroundStyle(MoyaPalette.hint)
                         .padding(.top, 8)
                     ForEach(Leaving.recent(in: moyas)) { moya in
-                        RecentMoyaRow(moya: moya)
+                        Button {
+                            isInputFocused = false
+                            detail = MoyaDetail(moya)
+                        } label: {
+                            RecentMoyaRow(moya: moya)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint("押すと直したり消したりできます")
                     }
                 }
                 .padding(.horizontal, 18)
@@ -49,6 +58,7 @@ struct LeaveView: View {
             .background(MoyaPalette.background)
             .foregroundStyle(MoyaPalette.ink)
             .navigationTitle("モヤっとした？")
+            .sheet(item: $detail) { MoyaDetailView(detail: $0) }
             .toolbar {
                 // 開いてすぐ出るキーボードが下のタブを隠すので、残さずに「掘る」「地図」へ行けるようにする
                 ToolbarItemGroup(placement: .keyboard) {
@@ -134,6 +144,7 @@ private struct RecentMoyaRow: View {
                 .foregroundStyle(MoyaPalette.hint)
             Text(moya.text)
                 .font(.subheadline)
+                .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if moya.isDug {
@@ -141,7 +152,12 @@ private struct RecentMoyaRow: View {
                     .font(.caption.bold())
                     .foregroundStyle(MoyaPalette.accent)
             }
+            Image(systemName: "chevron.right")
+                .font(.caption.bold())
+                .foregroundStyle(MoyaPalette.hint)
+                .accessibilityHidden(true)
         }
+        .frame(minHeight: 44)
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .background(RoundedRectangle(cornerRadius: 14).fill(MoyaPalette.card))
