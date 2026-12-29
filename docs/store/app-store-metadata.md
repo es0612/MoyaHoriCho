@@ -1,8 +1,8 @@
 # もやほり帳: App Store に出す文と申告の案
 
-- 作った日: 2026-12-28。状態: 案。App Store Connect（ASC）にはまだ何も入れていない
-- 元にしたもの: main の 8874ad1 のコードと `docs/concept.md`。アプリ ID 6852594050、Bundle ID com.asapapalab.MoyaHoriCho
-- ページの公開・ASC への入力・審査への提出は、それぞれ先に shinya の OK をもらう
+- 作った日: 2026-12-28。2026-12-29 に夜間の改善（#8）に合わせて直した。状態: ページは公開、文は案。App Store Connect（ASC）にはまだ何も入れていない
+- 元にしたもの: main の cefc7e0 のコードと `docs/concept.md`。アプリ ID 6852594050、Bundle ID com.asapapalab.MoyaHoriCho
+- ページの公開は 2026-12-28 に shinya がカードで OK。ASC への入力と審査への提出は、それぞれ先に shinya の OK をもらう
 - 形は、さかいめ（es0612/Sakaime の `docs/store/`）にそろえた
 
 ## 1. 名前・サブタイトル・カテゴリ
@@ -22,7 +22,7 @@
 
 なんだかモヤモヤする。その引っかかりの下には、自分が大事にしていることが埋まっています。まず1行だけ残して、あとで「本当は、何が大事だった？」を1語で掘る。続けると、自分の言葉の地図ができます。
 
-## 3. 説明文（4000 字まで。今 579 字）
+## 3. 説明文（4000 字まで。今 623 字）
 
 提案が通らなかった。決まった理由を、誰も説明してくれなかった。
 たいしたことではないのに、なぜか引っかかる。
@@ -38,6 +38,9 @@
 
 【地図】
 掘った言葉が、回数の多い順に並びます。「納得感」が4回。押すと、元のモヤモヤを読み返せます。何度も出てくる言葉が、自分の大事にしていることの手がかりです。
+
+【あとから直せる】
+書いたことや掘った1語は、あとから直せます。消すこともできます。
 
 【言葉は、ぜんぶ自分のもの】
 価値観のリストから選ぶ形ではありません。AIがまとめたり、言い換えたりもしません。数えるのは、自分で書いた言葉だけです。
@@ -55,7 +58,7 @@
 
 ## 5. スクリーンショット（まだ撮っていない）
 
-今夜からの改善（下の 6）が main に入ってから、さかいめと同じ `screenshots` ワークフローで撮る。必要な大きさは iPhone 6.9 インチ。
+夜間の改善（下の 6）は main に入った。さかいめと同じ `screenshots` ワークフローで撮る。必要な大きさは iPhone 6.9 インチ。
 
 | 順 | 一言の案 | 画面 |
 | --- | --- | --- |
@@ -64,13 +67,11 @@
 | 3 | 自分の言葉の、価値観の地図 | 地図 |
 | 4 | 押すと、元のモヤモヤが読める | 地図（1 つ開いたところ） |
 
-## 6. 夜間の改善が入ったら直す所
+## 6. 夜間の改善に合わせて直した所（2026-12-29）
 
-この案は、今の main でできることだけを書いた。次のイシューが main に入ったら書き足す。
-
-| イシュー | 直す所 |
+| イシュー | 直した所 |
 | --- | --- |
-| #8 1 語を直す・掘る前に戻す・消す | 説明文に「あとから直せます。消すこともできます」を足す。ページの「よくある質問」に手順を足し、「書いたことを消したい」を書き直す。ポリシーの 1 に、アプリの中で 1 件ずつ消せることを足す |
+| #8 1 語を直す・掘る前に戻す・消す | 説明文に「あとから直せます。消すこともできます」を足した。ページの使い方とよくある質問、ポリシーの 1、審査メモ |
 
 ## 7. 年齢区分の質問の答え（案）
 
@@ -80,14 +81,14 @@
 
 「データを収集していない」。通信も計測も外部の SDK も無い。`app/Resources/PrivacyInfo.xcprivacy` とも合う。
 
-## 9. URL（まだ公開していない）
+## 9. URL（2026-12-29 に公開）
 
-| 項目 | 公開したときの URL |
+| 項目 | URL |
 | --- | --- |
 | サポート | https://es0612.github.io/MoyaHoriCho/ |
 | プライバシーポリシー | https://es0612.github.io/MoyaHoriCho/privacy-policy.html |
 
-元のファイルは `docs/store/site/`。公開は、この中身だけを `gh-pages` ブランチに置く（このリポジトリは公開なので、さかいめと同じ形でできる）。ポリシーの制定日は、公開する日に合わせて直す。
+元のファイルは `docs/store/site/`。公開しているのは `gh-pages` ブランチに置いた同じ中身。直すときは、両方をそろえる。
 
 ## 10. 配信の設定（案。さかいめにそろえた）
 
@@ -103,7 +104,6 @@
 
 ## 11. 出す前に決めること
 
-- #8（直す・消す）が入ってから出す。仕事や家族のことを書くアプリなのに、今の版では 1 件だけ消すことができないため。
 - 最初の版は無料で、課金は入れない案にした（今のコードに課金が無いため）。`docs/concept.md` の「売り方（仮）」の買い切りは、出した後に決める。仮の案の「無料は掘るのが月 4 件まで」を後から入れると、先に使い始めた人は使える量が減る。
 
 ## 12. 審査のためのメモ
@@ -115,7 +115,7 @@
 > How to use:
 > 1. On the first tab "残す" (leave a note), type one line, choose a scene (仕事 work, 家族 family, or 自分 myself), and tap "残す". Add two or three notes this way.
 > 2. Open the second tab "掘る" (dig). One note is shown with the question "本当は、何が大事だった？" (what really mattered to you?). Type one word, for example "納得感", and tap "掘った" (dug). "別のにする" shows another note when there is more than one.
-> 3. Open the third tab "地図" (map). The words are listed by how often they were used. Tap a word to see the original notes.
+> 3. Open the third tab "地図" (map). The words are listed by how often they were used. Tap a word to see the original notes. Tap a note to correct its word, return it to "掘る", or delete it.
 >
 > The app does not provide counseling, medical, or wellness advice, and does not analyze or interpret what the user writes. It only counts identical words.
 >
