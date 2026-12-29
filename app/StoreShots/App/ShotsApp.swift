@@ -30,7 +30,7 @@ struct ShotsApp: App {
     }
 }
 
-/// 打ち終わって 3 秒たったらキーボードを閉じる（画面の下半分が隠れたまま写らないように）
+/// 打ち終わって 8 秒たったらキーボードを閉じる（画面の下半分が隠れたまま写らないように）
 @MainActor
 private final class KeyboardCloser {
     private var pending: Task<Void, Never>?
@@ -46,7 +46,7 @@ private final class KeyboardCloser {
     private func schedule() {
         pending?.cancel()
         pending = Task {
-            try? await Task.sleep(for: .seconds(3))
+            try? await Task.sleep(for: .seconds(8))
             guard !Task.isCancelled else { return }
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         }

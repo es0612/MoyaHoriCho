@@ -73,8 +73,14 @@ final class StoreScreenshots: XCTestCase {
         let field = app.descendants(matching: .any)
             .matching(NSCompoundPredicate(andPredicateWithSubpredicates: [match, NSPredicate(format: "elementType IN {49, 52}")])).firstMatch
         guard field.waitForExistence(timeout: 10) else { return fail("欄が無い: \(label)") }
-        field.tap()
-        field.typeText(text)
+        // 前の欄のキーボードが閉じるのと重なると字が入らないことがあるので、入ったかを見て、空なら書き直す
+        for _ in 1...3 {
+            field.tap()
+            field.typeText(text)
+            if field.value as? String == text { return }
+            if field.value as? String != label, let value = field.value as? String, !value.hasPrefix("例: ") { break }
+        }
+        fail("書けない: \(label) / 欄: \(String(describing: field.value))")
     }
 
     @MainActor
