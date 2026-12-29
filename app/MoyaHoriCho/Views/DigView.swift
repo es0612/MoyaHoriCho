@@ -56,6 +56,13 @@ struct DigView: View {
         }
         // 色は明るい表示の 1 組だけなので、ダークモードの端末でも明るく出す
         .preferredColorScheme(.light)
+        // ほかのタブで、書きかけの 1 件が消されていたら、書きかけの 1 語を捨てる（次の 1 件に入れてしまわないように。#8）
+        .onAppear {
+            if DigPicker.isSelectionGone(in: moyas, selectedID: selectedID) {
+                selectedID = nil
+                input = ""
+            }
+        }
         // ほかのタブへ行ったら「N 回目」を消す（戻ったときに、次の 1 件の下に前の結果が残らないように）
         .onDisappear { message = nil }
     }
