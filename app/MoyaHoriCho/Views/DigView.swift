@@ -19,6 +19,12 @@ struct DigView: View {
 
     /// 画面の高さ。問いの札を、下のタブの後ろまで続ける
     @State private var viewportHeight: CGFloat = 0
+    /// SE のような背の低い画面か。キーボードが出ても変わらない
+    @State private var isShortScreen = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// 「掘った」が下のタブに隠れないように、雲を低くするか
+    private var usesLowCloud: Bool { isShortScreen || found != nil }
 
     private static let topID = "top"
 
@@ -37,7 +43,7 @@ struct DigView: View {
                         }
                         .padding(.horizontal, 20)
                         .padding(.top, 4)
-                        .padding(.bottom, 16)
+                        .padding(.bottom, isShortScreen ? 4 : 16)
                         .frame(maxWidth: .infinity)
                         .background(MoyaPalette.middle.color)
                         .id(Self.topID)
@@ -103,19 +109,23 @@ struct DigView: View {
             MoyaPalette.middle.color
             (hasQuestion ? MoyaPalette.deep : MoyaPalette.middle).color
         }
+        .onGeometryChange(for: Bool.self) { $0.size.height < 700 } action: { isShortScreen = $0 }
         .ignoresSafeArea()
     }
 
     /// 掘り出した宝石。出たときに大きくはねる
     private func foundCard(_ text: String) -> some View {
-        VStack(spacing: 8) {
-            PoppingGem(size: 96)
+        // 背の低い画面では横に並べて、次の 1 語を書く欄まで見えるようにする
+        let isSideBySide = isShortScreen && !typeSize.isAccessibilitySize
+        let layout = isSideBySide ? AnyLayout(HStackLayout(spacing: 12)) : AnyLayout(VStackLayout(spacing: 8))
+        return layout {
+            PoppingGem(size: isSideBySide ? 56 : 96)
             Text(text)
                 .font(.title2.weight(.black))
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 12)
+        .padding(.vertical, isSideBySide ? 4 : 12)
         .id(dugCount)
         .accessibilityElement(children: .combine)
     }
@@ -125,7 +135,7 @@ struct DigView: View {
             .font(.title3.weight(.black))
             .foregroundStyle(MoyaPalette.ink.color)
             .multilineTextAlignment(.center)
-            .onCloud()
+            .onCloud(isLow: false)
             .padding(.top, 8)
     }
 
@@ -141,7 +151,7 @@ struct DigView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(MoyaPalette.ink.color)
-        .onCloud()
+        .onCloud(isLow: usesLowCloud)
         .accessibilityElement(children: .combine)
 
         if DigPicker.candidates(in: moyas).count > 1 {
@@ -196,8 +206,8 @@ struct DigView: View {
             }
         }
         .padding(.horizontal, 20)
-        .padding(.top, 28)
-        .padding(.bottom, 24)
+        .padding(.top, isShortScreen ? 20 : 28)
+        .padding(.bottom, isShortScreen ? 12 : 24)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(
             MoyaPalette.deep.color,
@@ -274,12 +284,12 @@ private struct PoppingGem: View {
 
 private extension View {
     /// 文を雲にのせる。長い文では雲の下が伸びる
-    func onCloud() -> some View {
+    func onCloud(isLow: Bool) -> some View {
         padding(.horizontal, 32)
-            .padding(.top, 88)
-            .padding(.bottom, 32)
-            .frame(maxWidth: .infinity, minHeight: 212)
-            .background(CloudShape().fill(MoyaPalette.cloud.color))
+            .padding(.top, isLow ? 56 : 88)
+            .padding(.bottom, isLow ? 24 : 32)
+            .frame(maxWidth: .infinity, minHeight: isLow ? 148 : 212)
+            .background(CloudShape(isLow: isLow).fill(MoyaPalette.cloud.color))
     }
 }
 

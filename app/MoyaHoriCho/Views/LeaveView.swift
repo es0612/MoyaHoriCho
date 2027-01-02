@@ -55,28 +55,19 @@ struct LeaveView: View {
             .navigationTitle("モヤっとした？")
             .sheet(item: $detail) { MoyaDetailView(detail: $0) }
             // 開いてすぐ出るキーボードが下のタブを隠すので、残さずに「掘る」「地図」へ行けるようにする。
-            // キーボード用のツールバーは出ないことがあるので、キーボードのすぐ上に自分で置く
-            .safeAreaInset(edge: .bottom, alignment: .trailing) {
-                if isInputFocused { closeKeyboardButton }
+            // キーボード用のツールバーは出ないことがあり、キーボードのすぐ上に置くと SE で「残す」に重なるので、右上に置く
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    if isInputFocused {
+                        Button("閉じる") { isInputFocused = false }
+                            .accessibilityLabel("キーボードを閉じる")
+                    }
+                }
             }
         }
         .sensoryFeedback(.success, trigger: leftCount)
         // 開いてすぐ書けるようにする
         .onAppear { isInputFocused = true }
-    }
-
-    private var closeKeyboardButton: some View {
-        Button("閉じる") { isInputFocused = false }
-            .font(.subheadline.bold())
-            .foregroundStyle(MoyaPalette.onGround.color)
-            .padding(.horizontal, 20)
-            .frame(minHeight: 44)
-            .background(MoyaPalette.accent.color, in: Capsule())
-            .contentShape(Capsule())
-            .buttonStyle(.plain)
-            .padding(.trailing, 16)
-            .padding(.bottom, 8)
-            .accessibilityLabel("キーボードを閉じる")
     }
 
     private var recentList: some View {
