@@ -17,6 +17,9 @@ struct DigView: View {
     @FocusState private var isInputFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// 画面の高さ。問いの札を、下のタブの後ろまで続ける
+    @State private var viewportHeight: CGFloat = 0
+
     private static let topID = "top"
 
     var body: some View {
@@ -35,26 +38,39 @@ struct DigView: View {
                         .padding(.horizontal, 20)
                         .padding(.top, 4)
                         .padding(.bottom, 16)
+                        .frame(maxWidth: .infinity)
+                        .background(MoyaPalette.middle.color)
                         .id(Self.topID)
 
                         if let moya = DigPicker.current(in: moyas, selectedID: selectedID) {
                             question(for: moya)
                         }
                     }
+                    .frame(minHeight: viewportHeight, alignment: .top)
                 }
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    proxy.size.height - proxy.safeAreaInsets.top - proxy.safeAreaInsets.bottom
+                } action: { viewportHeight = max($0, 0) }
                 .scrollDismissesKeyboard(.interactively)
                 .onChange(of: dugCount) {
                     withAnimation(reduceMotion ? nil : .default) { scroller.scrollTo(Self.topID, anchor: .top) }
                 }
             }
-            .background(alignment: .bottom) { ground }
-            .background(MoyaPalette.middle.color)
+            .background { backdrop }
             .foregroundStyle(MoyaPalette.onGround.color)
             .navigationTitle("今週の 1 件を掘る")
-            // 時計の行と題名を白くする
+            // 大きい題名は紫の地の上で黒くなって読めないので、小さい題名を白で置く（雲を画面の主役にする）
+            .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(MoyaPalette.middle.color, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
-            .toolbarColorScheme(.dark, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("今週の 1 件を掘る")
+                        .font(.headline.weight(.black))
+                        .foregroundStyle(MoyaPalette.onGround.color)
+                        .accessibilityAddTraits(.isHeader)
+                }
+            }
             #if DEBUG
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -82,11 +98,14 @@ struct DigView: View {
         }
     }
 
-    /// 問いの札より下も、深い地面の色でうめる
-    @ViewBuilder private var ground: some View {
-        if DigPicker.current(in: moyas, selectedID: selectedID) != nil {
-            MoyaPalette.deep.color.frame(height: 260).ignoresSafeArea()
+    /// 引っぱったときも、上は浅い地面、下は問いの札と同じ深い地面に見える
+    private var backdrop: some View {
+        let hasQuestion = DigPicker.current(in: moyas, selectedID: selectedID) != nil
+        return VStack(spacing: 0) {
+            MoyaPalette.middle.color
+            (hasQuestion ? MoyaPalette.deep : MoyaPalette.middle).color
         }
+        .ignoresSafeArea()
     }
 
     /// 掘り出した宝石。出たときに大きくはねる
@@ -117,6 +136,7 @@ struct DigView: View {
         VStack(spacing: 6) {
             Text("\(moya.createdAt.formatted(.dateTime.month().day()))・\(moya.scene.label)")
                 .font(.subheadline.bold())
+                .multilineTextAlignment(.center)
             Text(moya.text)
                 .font(.title3.weight(.black))
                 .multilineTextAlignment(.center)
@@ -180,11 +200,13 @@ struct DigView: View {
         .padding(.horizontal, 20)
         .padding(.top, 28)
         .padding(.bottom, 24)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(
             MoyaPalette.deep.color,
             in: UnevenRoundedRectangle(topLeadingRadius: 36, topTrailingRadius: 36)
         )
+        // 丸い角の外は、上の地面の色
+        .background(MoyaPalette.middle.color)
     }
 
     private func wordField(for moya: Moya) -> some View {

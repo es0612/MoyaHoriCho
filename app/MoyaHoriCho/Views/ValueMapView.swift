@@ -88,6 +88,7 @@ struct ValueMapView: View {
         .padding(.horizontal, 20)
         .padding(.top, 8)
         .padding(.bottom, 16)
+        .background(MoyaPalette.sky.color)
     }
 
     private var emptyGround: some View {
@@ -103,6 +104,7 @@ struct ValueMapView: View {
                 }
                 .opacity(0.35)
             }
+            .background(MoyaPalette.sky.color)
     }
 
     // MARK: 地面（掘った 1 語）
@@ -131,6 +133,8 @@ struct ValueMapView: View {
         .padding(.bottom, GroundShape.waveHeight + 20)
         .frame(maxWidth: .infinity, maxHeight: insight == nil ? nil : .infinity, alignment: .topLeading)
         .background(GroundShape(isFlipped: index.isMultiple(of: 2) == false).fill(Self.grounds[index].color))
+        // いちばん上の波の上は空
+        .background(index == 0 ? MoyaPalette.sky.color : .clear)
     }
 
     private func gemRow(_ row: ValueMapRow<Moya>, isMirrored: Bool) -> some View {

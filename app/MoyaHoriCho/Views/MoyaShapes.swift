@@ -16,15 +16,16 @@ struct CloudShape: Shape {
             )
         }
         var path = Path()
-        path.addEllipse(in: circle(21, 38, 21))
+        path.addEllipse(in: circle(21, 35, 21))
         path.addEllipse(in: circle(52, 29, 29))
-        path.addEllipse(in: circle(81, 39, 19))
+        path.addEllipse(in: circle(81, 37, 19))
         let top = rect.minY + 34 * unit
         path.addRoundedRect(
             in: CGRect(x: rect.minX + unit, y: top, width: 98 * unit, height: max(rect.maxY - top, 24 * unit)),
             cornerSize: CGSize(width: 12 * unit, height: 12 * unit)
         )
-        return path
+        // 幅の広い機種で、丸の下が枠からふくらまないようにする
+        return path.intersection(Path(rect))
     }
 }
 
