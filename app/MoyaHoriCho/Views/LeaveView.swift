@@ -14,49 +14,44 @@ struct LeaveView: View {
     /// 直す・消すために開いている 1 件（#8）
     @State private var detail: MoyaDetail? = nil
     @FocusState private var isInputFocused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// 残した回数（手ざわりを返すきっかけ）
+    @State private var leftCount = 0
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 16) {
                     Text("10 秒で残す。理由は考えなくていい。")
-                        .font(.footnote)
-                        .foregroundStyle(MoyaPalette.hint)
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(MoyaPalette.hint.color)
 
                     inputField
                     sceneChips
-                    leaveButton
+                    Button("残す", action: leave)
+                        .buttonStyle(MoyaActionButtonStyle())
+                        .disabled(Leaving.cleaned(input) == nil)
 
                     if let message {
                         Text(message)
                             .font(.headline)
-                            .foregroundStyle(MoyaPalette.accent)
+                            .foregroundStyle(MoyaPalette.error.color)
                             .frame(maxWidth: .infinity)
-                            .padding(14)
-                            .background(RoundedRectangle(cornerRadius: 16).fill(MoyaPalette.doneBackground))
+                            .padding(16)
+                            .background(MoyaPalette.card.color, in: RoundedRectangle(cornerRadius: 20))
                     }
 
-                    Text(Leaving.countText(in: moyas))
-                        .font(.footnote.bold())
-                        .foregroundStyle(MoyaPalette.hint)
+                    recentList
                         .padding(.top, 8)
-                    ForEach(Leaving.recent(in: moyas)) { moya in
-                        Button {
-                            isInputFocused = false
-                            detail = MoyaDetail(moya)
-                        } label: {
-                            RecentMoyaRow(moya: moya)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityHint("押すと直したり消したりできます")
-                    }
                 }
-                .padding(.horizontal, 18)
-                .padding(.vertical, 12)
+                .padding(.horizontal, 20)
+                .padding(.top, 4)
+                .padding(.bottom, 24)
             }
             .scrollDismissesKeyboard(.interactively)
-            .background(MoyaPalette.background)
-            .foregroundStyle(MoyaPalette.ink)
+            .background(MoyaPalette.sky.color)
+            .foregroundStyle(MoyaPalette.ink.color)
             .navigationTitle("モヤっとした？")
             .sheet(item: $detail) { MoyaDetailView(detail: $0) }
             .toolbar {
@@ -68,8 +63,30 @@ struct LeaveView: View {
                 }
             }
         }
+        .sensoryFeedback(.success, trigger: leftCount)
         // 開いてすぐ書けるようにする
         .onAppear { isInputFocused = true }
+    }
+
+    private var recentList: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(Leaving.countText(in: moyas))
+                .font(.subheadline.bold())
+                .foregroundStyle(MoyaPalette.hint.color)
+            ForEach(Leaving.recent(in: moyas)) { moya in
+                Button {
+                    isInputFocused = false
+                    detail = MoyaDetail(moya)
+                } label: {
+                    RecentMoyaRow(moya: moya)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("押すと直したり消したりできます")
+                .transition(.scale(scale: 0.8).combined(with: .opacity))
+            }
+        }
+        // 残したものが、雲になって一覧の先頭に入る
+        .animation(reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.35), value: moyas.count)
     }
 
     private var scene: MoyaScene { chosenScene ?? Leaving.defaultScene(in: moyas) }
@@ -78,10 +95,15 @@ struct LeaveView: View {
         TextField("何に引っかかった？", text: $input, axis: .vertical)
             .textFieldStyle(.plain)
             .focused($isInputFocused)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 12)
-            .background(RoundedRectangle(cornerRadius: 16).fill(MoyaPalette.card))
-            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(MoyaPalette.border, lineWidth: 2))
+            .font(.title3.weight(.bold))
+            .tint(MoyaPalette.accent.color)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 18)
+            .frame(minHeight: 84, alignment: .topLeading)
+            .background(MoyaPalette.card.color, in: RoundedRectangle(cornerRadius: 24))
+            // 白い札のどこを押しても書き始められる
+            .contentShape(Rectangle())
+            .onTapGesture { isInputFocused = true }
             .accessibilityLabel("何に引っかかった？")
     }
 
@@ -99,21 +121,6 @@ struct LeaveView: View {
         }
     }
 
-    private var leaveButton: some View {
-        let canLeave = Leaving.cleaned(input) != nil
-
-        return Button(action: leave) {
-            Text("残す")
-                .font(.body.bold())
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: 54)
-                .background(RoundedRectangle(cornerRadius: 16).fill(MoyaPalette.accent))
-        }
-        .buttonStyle(.plain)
-        .disabled(!canLeave)
-        .opacity(canLeave ? 1 : 0.45)
-    }
-
     private func leave() {
         guard let text = Leaving.cleaned(input) else { return }
         let moya = Moya(text: text, scene: scene, createdAt: .now)
@@ -128,39 +135,47 @@ struct LeaveView: View {
         }
         message = nil
         input = ""
+        leftCount += 1
         // キーボードを閉じて、残したものが下の一覧に入ったのを見せる
         isInputFocused = false
     }
 }
 
-/// 最近の 1 件。場面・本文・掘ってあればその 1 語
+/// 最近の 1 件。まだ掘っていないものは雲、掘ったものは宝石とその 1 語
 private struct RecentMoyaRow: View {
     let moya: Moya
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text(moya.scene.label)
-                .font(.caption.bold())
-                .foregroundStyle(MoyaPalette.hint)
-            Text(moya.text)
-                .font(.subheadline)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if moya.isDug {
-                Text(moya.word)
-                    .font(.caption.bold())
-                    .foregroundStyle(MoyaPalette.accent)
+        HStack(spacing: 14) {
+            Group {
+                if moya.isDug { GemView(size: 30) } else { CloudView(width: 38) }
             }
+            .frame(width: 38)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(moya.text)
+                    .font(.body.weight(.medium))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 8) {
+                    Text(moya.scene.label)
+                        .foregroundStyle(MoyaPalette.hint.color)
+                    if moya.isDug {
+                        Text(moya.word)
+                            .foregroundStyle(MoyaPalette.accent.color)
+                    }
+                }
+                .font(.footnote.bold())
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: "chevron.right")
                 .font(.caption.bold())
-                .foregroundStyle(MoyaPalette.hint)
+                .foregroundStyle(MoyaPalette.hint.color)
                 .accessibilityHidden(true)
         }
         .frame(minHeight: 44)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .background(RoundedRectangle(cornerRadius: 14).fill(MoyaPalette.card))
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(MoyaPalette.card.color, in: RoundedRectangle(cornerRadius: 20))
         .accessibilityElement(children: .combine)
     }
 }

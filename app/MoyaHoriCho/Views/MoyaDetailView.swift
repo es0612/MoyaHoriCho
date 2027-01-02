@@ -75,9 +75,11 @@ struct MoyaDetailView: View {
 
                 if let errorMessage {
                     Text(errorMessage)
-                        .foregroundStyle(.red)
+                        .foregroundStyle(MoyaPalette.error.color)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .background(MoyaPalette.sky.color)
             .navigationTitle(detail.isDug ? "1 語を直す" : "モヤモヤを直す")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -96,7 +98,7 @@ struct MoyaDetailView: View {
                 Text(MoyaEditing.deleteWarning)
             }
         }
-        .tint(MoyaPalette.accent)
+        .tint(MoyaPalette.accent.color)
         // 色は明るい表示の 1 組だけなので、ダークモードの端末でも明るく出す
         .preferredColorScheme(.light)
     }

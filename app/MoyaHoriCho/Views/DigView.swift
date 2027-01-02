@@ -9,41 +9,52 @@ struct DigView: View {
 
     @State private var selectedID: Moya.ID? = nil
     @State private var input = ""
-    @State private var message: String? = nil
+    /// いま掘り出した 1 語の知らせ（例「『納得感』が 4 回目」）
+    @State private var found: String? = nil
+    @State private var errorMessage: String? = nil
+    /// 掘った回数（手ざわりを返すきっかけ）
+    @State private var dugCount = 0
+    @FocusState private var isInputFocused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private static let topID = "top"
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    if let moya = DigPicker.current(in: moyas, selectedID: selectedID) {
-                        Text("まだ掘っていないモヤモヤから 1 件。")
-                            .font(.footnote)
-                            .foregroundStyle(MoyaPalette.hint)
-                        picked(moya)
-                        question(for: moya)
-                    } else if let emptyMessage = DigPicker.emptyMessage(in: moyas) {
-                        Text(emptyMessage)
-                            .font(.headline)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(14)
-                            .background(RoundedRectangle(cornerRadius: 18).fill(MoyaPalette.card))
-                    }
+            ScrollViewReader { scroller in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        VStack(spacing: 12) {
+                            if let found { foundCard(found) }
+                            if let moya = DigPicker.current(in: moyas, selectedID: selectedID) {
+                                picked(moya)
+                            } else if let emptyMessage = DigPicker.emptyMessage(in: moyas) {
+                                empty(emptyMessage)
+                            }
+                        }
+                        .padding(.horizontal, 20)
+                        .padding(.top, 4)
+                        .padding(.bottom, 16)
+                        .id(Self.topID)
 
-                    if let message {
-                        Text(message)
-                            .font(.headline)
-                            .foregroundStyle(MoyaPalette.accent)
-                            .frame(maxWidth: .infinity)
-                            .padding(14)
-                            .background(RoundedRectangle(cornerRadius: 16).fill(MoyaPalette.doneBackground))
+                        if let moya = DigPicker.current(in: moyas, selectedID: selectedID) {
+                            question(for: moya)
+                        }
                     }
                 }
-                .padding(.horizontal, 18)
-                .padding(.vertical, 12)
+                .scrollDismissesKeyboard(.interactively)
+                .onChange(of: dugCount) {
+                    withAnimation(reduceMotion ? nil : .default) { scroller.scrollTo(Self.topID, anchor: .top) }
+                }
             }
-            .background(MoyaPalette.background)
-            .foregroundStyle(MoyaPalette.ink)
+            .background(alignment: .bottom) { ground }
+            .background(MoyaPalette.middle.color)
+            .foregroundStyle(MoyaPalette.onGround.color)
             .navigationTitle("今週の 1 件を掘る")
+            // 時計の行と題名を白くする
+            .toolbarBackground(MoyaPalette.middle.color, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             #if DEBUG
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -56,6 +67,7 @@ struct DigView: View {
         }
         // 色は明るい表示の 1 組だけなので、ダークモードの端末でも明るく出す
         .preferredColorScheme(.light)
+        .sensoryFeedback(.success, trigger: dugCount)
         // ほかのタブで、書きかけの 1 件が消されていたら、書きかけの 1 語を捨てる（次の 1 件に入れてしまわないように。#8）
         .onAppear {
             if DigPicker.isSelectionGone(in: moyas, selectedID: selectedID) {
@@ -63,81 +75,140 @@ struct DigView: View {
                 input = ""
             }
         }
-        // ほかのタブへ行ったら「N 回目」を消す（戻ったときに、次の 1 件の下に前の結果が残らないように）
-        .onDisappear { message = nil }
+        // ほかのタブへ行ったら「N 回目」を消す（戻ったときに、次の 1 件の上に前の結果が残らないように）
+        .onDisappear {
+            found = nil
+            errorMessage = nil
+        }
+    }
+
+    /// 問いの札より下も、深い地面の色でうめる
+    @ViewBuilder private var ground: some View {
+        if DigPicker.current(in: moyas, selectedID: selectedID) != nil {
+            MoyaPalette.deep.color.frame(height: 260).ignoresSafeArea()
+        }
+    }
+
+    /// 掘り出した宝石。出たときに大きくはねる
+    private func foundCard(_ text: String) -> some View {
+        VStack(spacing: 8) {
+            PoppingGem(size: 96)
+            Text(text)
+                .font(.title2.weight(.black))
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 12)
+        .id(dugCount)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func empty(_ message: String) -> some View {
+        Text(message)
+            .font(.title3.weight(.black))
+            .foregroundStyle(MoyaPalette.ink.color)
+            .multilineTextAlignment(.center)
+            .onCloud()
+            .padding(.top, 8)
     }
 
     @ViewBuilder
     private func picked(_ moya: Moya) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("\(moya.createdAt.formatted(.dateTime.month().day())) ・ \(moya.scene.label)")
-                .font(.caption)
-                .foregroundStyle(MoyaPalette.hint)
+        VStack(spacing: 6) {
+            Text("\(moya.createdAt.formatted(.dateTime.month().day()))・\(moya.scene.label)")
+                .font(.subheadline.bold())
             Text(moya.text)
-                .font(.body)
+                .font(.title3.weight(.black))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(RoundedRectangle(cornerRadius: 18).fill(MoyaPalette.card))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18)
-                .strokeBorder(MoyaPalette.mist, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
-        )
+        .foregroundStyle(MoyaPalette.ink.color)
+        .onCloud()
         .accessibilityElement(children: .combine)
 
         if DigPicker.candidates(in: moyas).count > 1 {
-            MoyaChip(title: "別のにする", isSelected: false) {
+            Button("別のにする") {
                 selectedID = DigPicker.next(in: moyas, selectedID: selectedID)?.id
                 input = ""
-                message = nil
+                found = nil
+                errorMessage = nil
             }
+            .font(.subheadline.bold())
+            .frame(minWidth: 120, minHeight: 44)
+            .contentShape(Rectangle())
+            .buttonStyle(.plain)
         }
     }
 
-    @ViewBuilder
     private func question(for moya: Moya) -> some View {
-        Text("本当は、何が大事だった？")
-            .font(.title3.bold())
-            .padding(.top, 4)
-        Text("自分の言葉で 1 語。前に使った言葉からも選べる。")
-            .font(.footnote)
-            .foregroundStyle(MoyaPalette.hint)
-        TextField("例: 納得感", text: $input)
-            .textFieldStyle(.plain)
-            .font(.title3)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-            .background(RoundedRectangle(cornerRadius: 14).fill(MoyaPalette.card))
-            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(MoyaPalette.border, lineWidth: 2))
-            .accessibilityLabel("大事だったこと（1 語）")
-            .onChange(of: input) { _, newValue in
-                // 書き始めたらこの 1 件に決める。途中で「残す」に行って新しく足しても、別のモヤモヤに入れ替わらないように
-                if !newValue.isEmpty { selectedID = moya.id }
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("本当は、何が大事だった？")
+                    .font(.title2.weight(.black))
+                    .accessibilityAddTraits(.isHeader)
+                Text("自分の言葉で 1 語。前に使った言葉からも選べる。")
+                    .font(.subheadline.weight(.medium))
             }
+            wordField(for: moya)
 
-        let usedWords = DigWords.used(in: moyas)
-        if !usedWords.isEmpty {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(usedWords, id: \.self) { word in
-                        MoyaChip(title: word, isSelected: DigWords.cleaned(input) == word) { input = word }
+            let usedWords = DigWords.used(in: moyas)
+            if !usedWords.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(usedWords, id: \.self) { word in
+                            MoyaChip(title: word, isSelected: DigWords.cleaned(input) == word, place: .ground) {
+                                input = word
+                            }
+                        }
                     }
+                    .padding(.horizontal, 20)
                 }
+                // 続きがあると分かるように、横いっぱいまで流す
+                .padding(.horizontal, -20)
+            }
+
+            Button("掘った") { dig(moya) }
+                .buttonStyle(MoyaActionButtonStyle(fill: MoyaPalette.gem, label: MoyaPalette.ink))
+                .disabled(DigWords.cleaned(input) == nil)
+
+            if let errorMessage {
+                Text(errorMessage)
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
             }
         }
+        .padding(.horizontal, 20)
+        .padding(.top, 28)
+        .padding(.bottom, 24)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            MoyaPalette.deep.color,
+            in: UnevenRoundedRectangle(topLeadingRadius: 36, topTrailingRadius: 36)
+        )
+    }
 
-        Button {
-            dig(moya)
-        } label: {
-            Text("掘った")
-                .font(.body.bold())
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity, minHeight: 54)
-                .background(RoundedRectangle(cornerRadius: 16).fill(MoyaPalette.accent))
+    private func wordField(for moya: Moya) -> some View {
+        HStack(spacing: 12) {
+            TextField("例: 納得感", text: $input)
+                .textFieldStyle(.plain)
+                .font(.title2.weight(.black))
+                .foregroundStyle(MoyaPalette.ink.color)
+                .tint(MoyaPalette.accent.color)
+                .focused($isInputFocused)
+                .accessibilityLabel("大事だったこと（1 語）")
+                .onChange(of: input) { _, newValue in
+                    // 書き始めたらこの 1 件に決める。途中で「残す」に行って新しく足しても、別のモヤモヤに入れ替わらないように
+                    if !newValue.isEmpty { selectedID = moya.id }
+                }
+            // 1 語が入ると、宝石が見えてくる
+            GemView(size: 40)
+                .opacity(DigWords.cleaned(input) == nil ? 0.25 : 1)
         }
-        .buttonStyle(.plain)
-        .disabled(DigWords.cleaned(input) == nil)
-        .opacity(DigWords.cleaned(input) == nil ? 0.45 : 1)
+        .padding(.horizontal, 20)
+        .frame(minHeight: 68)
+        .background(MoyaPalette.card.color, in: RoundedRectangle(cornerRadius: 24))
+        .contentShape(Rectangle())
+        .onTapGesture { isInputFocused = true }
     }
 
     private func dig(_ moya: Moya) {
@@ -150,12 +221,44 @@ struct DigView: View {
             // 掘っていない状態に戻し、入力は残して、もう一度押せるようにする
             moya.word = ""
             moya.dugAt = nil
-            message = "保存できませんでした。もう一度押してください"
+            errorMessage = "保存できませんでした。もう一度押してください"
             return
         }
-        message = DigWords.doneMessage(word: word, count: DigWords.count(of: word, in: moyas))
+        found = DigWords.doneMessage(word: word, count: DigWords.count(of: word, in: moyas))
+        errorMessage = nil
         input = ""
         selectedID = nil
+        isInputFocused = false
+        dugCount += 1
+    }
+}
+
+/// 掘り出したときに、小さいところから大きくはねる宝石
+private struct PoppingGem: View {
+    let size: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hasAppeared = false
+
+    private var isShown: Bool { hasAppeared || reduceMotion }
+
+    var body: some View {
+        GemView(size: size)
+            .scaleEffect(isShown ? 1 : 0.2)
+            .rotationEffect(.degrees(isShown ? 0 : -25))
+            .onAppear {
+                withAnimation(.spring(duration: 0.6, bounce: 0.5)) { hasAppeared = true }
+            }
+    }
+}
+
+private extension View {
+    /// 文を雲にのせる。長い文では雲の下が伸びる
+    func onCloud() -> some View {
+        padding(.horizontal, 32)
+            .padding(.top, 88)
+            .padding(.bottom, 32)
+            .frame(maxWidth: .infinity, minHeight: 212)
+            .background(CloudShape().fill(MoyaPalette.cloud.color))
     }
 }
 

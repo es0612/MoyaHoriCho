@@ -83,6 +83,28 @@ struct ValueMapRowsTests {
     }
 }
 
+struct ValueMapLayersTests {
+    private func layers(_ counts: [String: Int]) -> [[String]] {
+        let moyas = counts.sorted { $0.key < $1.key }.enumerated().flatMap { order, entry in
+            (0 ..< entry.value).map { dug("\(entry.key)\($0)", entry.key, on: -order) }
+        }
+        return ValueMap.layers(of: ValueMap.rows(in: moyas)).map { $0.map(\.word) }
+    }
+
+    @Test func 同じ回数の言葉は同じ層に入り_多いほど浅い() {
+        #expect(layers(["納得感": 4, "言葉": 2, "余白": 2]) == [["納得感"], ["余白", "言葉"]])
+    }
+
+    @Test func 層は3枚までで_残りはいちばん深い層にまとめる() {
+        #expect(layers(["a": 5, "b": 4, "c": 3, "d": 2, "e": 1]) == [["a"], ["b"], ["c", "d", "e"]])
+    }
+
+    @Test func 全部1回なら1枚_掘ったものが無ければ0枚() {
+        #expect(layers(["a": 1, "b": 1]).count == 1)
+        #expect(layers([:]).isEmpty)
+    }
+}
+
 struct ValueMapInsightTests {
     private func insight(_ moyas: [StubMoya]) -> String? {
         ValueMap.insight(for: ValueMap.rows(in: moyas))

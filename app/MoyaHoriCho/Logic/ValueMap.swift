@@ -55,6 +55,20 @@ enum ValueMap {
             }
     }
 
+    /// 地図の層。同じ回数の言葉を 1 つの層にまとめ、多いほど浅いところに置く。
+    /// 層は `limit` 枚までで、それより少ない回数の言葉は、いちばん深い層にまとめる
+    static func layers<Item: Diggable>(of rows: [ValueMapRow<Item>], limit: Int = 3) -> [[ValueMapRow<Item>]] {
+        var layers: [[ValueMapRow<Item>]] = []
+        for row in rows {
+            if let last = layers.last, last[0].count == row.count || layers.count == limit {
+                layers[layers.count - 1].append(row)
+            } else {
+                layers.append([row])
+            }
+        }
+        return layers
+    }
+
     /// いちばん多い語と、その場面の 1 文（例「いちばん多いのは『納得感』。仕事の場面で 4 回。」）。掘ったものが無ければ nil。
     /// 場面が 2 つ以上なら、多い順に「・」でつなぐ。
     static func insight<Item: Diggable & SceneTagged>(for rows: [ValueMapRow<Item>]) -> String? {

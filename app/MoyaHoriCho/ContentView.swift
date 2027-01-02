@@ -12,7 +12,7 @@ struct ContentView: View {
             ValueMapView()
                 .tabItem { Label("地図", systemImage: "map") }
         }
-        .tint(MoyaPalette.accent)
+        .tint(MoyaPalette.accent.color)
         // 色は明るい表示の 1 組だけなので、ダークモードの端末でも明るく出す
         .preferredColorScheme(.light)
     }
