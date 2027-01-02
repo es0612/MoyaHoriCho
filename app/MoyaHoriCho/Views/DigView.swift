@@ -71,10 +71,14 @@ struct DigView: View {
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Text("今週の 1 件を掘る")
+                    Text(found == nil ? "今週の 1 件を掘る" : "掘れた！")
                         .font(.headline.weight(.black))
                         .foregroundStyle(MoyaPalette.onGround.color)
                         .accessibilityAddTraits(.isHeader)
+                }
+                // 掘った直後は宝石が場所を取り、雲の下に置くと「掘った」が下のタブに隠れるので、上の帯に移す
+                ToolbarItem(placement: .topBarTrailing) {
+                    if canSwitch, showsSwitchInBar { switchButton.tint(MoyaPalette.onGround.color) }
                 }
             }
             #if DEBUG
@@ -154,18 +158,25 @@ struct DigView: View {
         .onCloud(isLow: usesLowCloud)
         .accessibilityElement(children: .combine)
 
-        if DigPicker.candidates(in: moyas).count > 1 {
-            Button("別のにする") {
-                selectedID = DigPicker.next(in: moyas, selectedID: selectedID)?.id
-                input = ""
-                found = nil
-                errorMessage = nil
-            }
-            .font(.subheadline.bold())
-            .frame(minWidth: 120, minHeight: 44)
-            .contentShape(Rectangle())
-            .buttonStyle(.plain)
+        if canSwitch, !showsSwitchInBar { switchButton.buttonStyle(.plain) }
+    }
+
+    /// 「別のにする」を上の帯に置くか。上の帯の文字は大きくならないので、特大の文字では画面の中に残す
+    private var showsSwitchInBar: Bool { found != nil && !typeSize.isAccessibilitySize }
+
+    /// ほかにも掘っていないものがあるか
+    private var canSwitch: Bool { DigPicker.candidates(in: moyas).count > 1 }
+
+    private var switchButton: some View {
+        Button("別のにする") {
+            selectedID = DigPicker.next(in: moyas, selectedID: selectedID)?.id
+            input = ""
+            found = nil
+            errorMessage = nil
         }
+        .font(.subheadline.bold())
+        .frame(minWidth: showsSwitchInBar ? nil : 120, minHeight: 44)
+        .contentShape(Rectangle())
     }
 
     private func question(for moya: Moya) -> some View {
@@ -174,8 +185,11 @@ struct DigView: View {
                 Text("本当は、何が大事だった？")
                     .font(.title2.weight(.black))
                     .accessibilityAddTraits(.isHeader)
-                Text("自分の言葉で 1 語。前に使った言葉からも選べる。")
-                    .font(.subheadline.weight(.medium))
+                // 掘った直後は書き方をもう知っているので出さず、次の「掘った」まで見えるようにする
+                if found == nil {
+                    Text("自分の言葉で 1 語。前に使った言葉からも選べる。")
+                        .font(.subheadline.weight(.medium))
+                }
             }
             wordField(for: moya)
 

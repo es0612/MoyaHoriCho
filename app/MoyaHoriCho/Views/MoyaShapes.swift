@@ -5,17 +5,18 @@ struct CloudShape: Shape {
     /// 縦横の比。これより低い枠では、下が切れる
     static let minimumHeightRatio: CGFloat = 0.6
 
-    /// 背の低い雲。小さい画面や、宝石と並べるときに使う（縦横の比は 0.44 まで下げられる）
+    /// 背の低い雲。小さい画面や、宝石と並べるときに使う（幅の 0.44 倍より低い枠では、つぶして収める）
     var isLow = false
 
     func path(in rect: CGRect) -> Path {
         let unit = rect.width / 100
+        let unitY = isLow ? min(unit, rect.height / 44) : unit
         func circle(_ x: CGFloat, _ y: CGFloat, _ radius: CGFloat) -> CGRect {
             CGRect(
                 x: rect.minX + (x - radius) * unit,
-                y: rect.minY + (y - radius) * unit,
+                y: rect.minY + (y - radius) * unitY,
                 width: radius * 2 * unit,
-                height: radius * 2 * unit
+                height: radius * 2 * unitY
             )
         }
         var path = Path()
@@ -29,10 +30,10 @@ struct CloudShape: Shape {
             path.addEllipse(in: circle(52, 29, 29))
             path.addEllipse(in: circle(81, 37, 19))
         }
-        let top = rect.minY + (isLow ? 26 : 34) * unit
+        let top = rect.minY + (isLow ? 26 : 34) * unitY
         path.addRoundedRect(
-            in: CGRect(x: rect.minX + unit, y: top, width: 98 * unit, height: max(rect.maxY - top, (isLow ? 18 : 24) * unit)),
-            cornerSize: CGSize(width: (isLow ? 9 : 12) * unit, height: (isLow ? 9 : 12) * unit)
+            in: CGRect(x: rect.minX + unit, y: top, width: 98 * unit, height: max(rect.maxY - top, (isLow ? 18 : 24) * unitY)),
+            cornerSize: CGSize(width: (isLow ? 9 : 12) * unit, height: (isLow ? 9 : 12) * unitY)
         )
         // 幅の広い機種で、丸の下が枠からふくらまないようにする
         return path.intersection(Path(rect))
