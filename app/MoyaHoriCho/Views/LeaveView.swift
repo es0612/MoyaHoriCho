@@ -50,7 +50,7 @@ struct LeaveView: View {
                 .padding(.bottom, 24)
             }
             .scrollDismissesKeyboard(.interactively)
-            .background(MoyaPalette.sky.color)
+            .background { MoyaPalette.sky.color.ignoresSafeArea() }
             .foregroundStyle(MoyaPalette.ink.color)
             .navigationTitle("モヤっとした？")
             .sheet(item: $detail) { MoyaDetailView(detail: $0) }

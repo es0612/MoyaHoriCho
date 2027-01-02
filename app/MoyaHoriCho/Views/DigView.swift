@@ -81,8 +81,6 @@ struct DigView: View {
             }
             #endif
         }
-        // 色は明るい表示の 1 組だけなので、ダークモードの端末でも明るく出す
-        .preferredColorScheme(.light)
         .sensoryFeedback(.success, trigger: dugCount)
         // ほかのタブで、書きかけの 1 件が消されていたら、書きかけの 1 語を捨てる（次の 1 件に入れてしまわないように。#8）
         .onAppear {
@@ -211,7 +209,8 @@ struct DigView: View {
 
     private func wordField(for moya: Moya) -> some View {
         HStack(spacing: 12) {
-            TextField("例: 納得感", text: $input)
+            // この画面は暗い表示なので、例の文字の色も札に合わせて決める
+            TextField("例: 納得感", text: $input, prompt: Text("例: 納得感").foregroundStyle(MoyaPalette.hint.color.opacity(0.55)))
                 .textFieldStyle(.plain)
                 .font(.title2.weight(.black))
                 .foregroundStyle(MoyaPalette.ink.color)
